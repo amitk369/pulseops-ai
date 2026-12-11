@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PulseOps AI — Enterprise Agentic Ops Platform</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #111827;
+      --border: #1f2937;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --accent: #38bdf8;
+      --ok: #34d399;
+      --warn: #fbbf24;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px;
+      line-height: 1.5;
+    }
+    .container { max-width: 1100px; margin: 0 auto; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    h1 { font-size: 22px; color: #f9fafb; }
+    .subtitle { font-size: 13px; color: var(--muted); }
+    .badge {
+      background: rgba(52, 211, 153, 0.14);
+      color: var(--ok);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .kpi {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .kpi-label { font-size: 12px; color: var(--muted); }
+    .kpi-val { font-size: 22px; font-weight: 700; margin-top: 4px; color: #fff; }
+    .grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .card h2 { font-size: 15px; margin-bottom: 10px; color: var(--accent); }
+    textarea, input {
+      width: 100%;
+      background: #0f172a;
+      border: 1px solid #334155;
+      color: #f8fafc;
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 13.5px;
+      margin-bottom: 10px;
+      font-family: inherit;
+    }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    button, .btn-link {
+      background: var(--accent);
+      color: #082f49;
+      border: none;
+      border-radius: 7px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+    }
+    button.secondary, .btn-link.secondary {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .chip {
+      font-size: 12px;
+      background: #1e293b;
+      color: #cbd5e1;
+      border: 1px solid #334155;
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    pre {
+      background: #020617;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 12px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      color: #cbd5e1;
+      max-height: 340px;
+    }
+    .step-item {
+      border-left: 2px solid var(--accent);
+      padding-left: 10px;
+      margin-bottom: 10px;
+      font-size: 13px;
+    }
+    .step-tag { color: var(--ok); font-weight: 700; font-size: 11px; text-transform: uppercase; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>PulseOps AI &mdash; Enterprise Incident &amp; Knowledge Agent</h1>
+        <div class="subtitle">AI/ML (TF-IDF RAG) &bull; Agentic AI (Plan-Tool-Verify) &bull; Data ETL (SQLite) &bull; Platform REST &bull; Cloud Ready</div>
+      </div>
+      <div id="healthBadge" class="badge">Checking health...</div>
+    </header>
+
+    <div class="kpis">
+      <div class="kpi"><div class="kpi-label">Warehouse Incidents</div><div class="kpi-val" id="kpiIncidents">-</div></div>
+      <div class="kpi"><div class="kpi-label">Avg MTTR (min)</div><div class="kpi-val" id="kpiMttr">-</div></div>
+      <div class="kpi"><div class="kpi-label">P1 Critical Count</div><div class="kpi-val" id="kpiP1">-</div></div>
+      <div class="kpi"><div class="kpi-label">Agent Runs Audited</div><div class="kpi-val" id="kpiRuns">-</div></div>
+      <div class="kpi"><div class="kpi-label">API p95 Latency</div><div class="kpi-val" id="kpiP95">-</div></div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>1. Agentic AI Triage Console</h2>
+        <div class="chips">
+          <span class="chip" onclick="setQuery('Kubernetes ML inference pod OOMKilled exit code 137')">Pod OOMKilled 137</span>
+          <span class="chip" onclick="setQuery('Checkout API database connection pool exhausted latency spike')">DB Pool Exhausted</span>
+          <span class="chip" onclick="setQuery('401 Unauthorized after OAuth key rotation')">OAuth 401 Errors</span>
+          <span class="chip" onclick="setQuery('Agent infinite retry loop malformed tool JSON')">Agent Retry Loop</span>
+        </div>
+        <textarea id="queryInput" rows="2" placeholder="Ask the Agent to triage an incident or check SLA risk...">Kubernetes ML inference pod OOMKilled exit code 137</textarea>
+        <div class="actions">
+          <button onclick="runAgent()">Run Agent Workflow</button>
+          <button class="secondary" onclick="ingestSampleRecord()">Ingest New Incident (ETL)</button>
+          <a class="btn-link secondary" href="/api/analytics/export.csv">Export CSV</a>
+        </div>
+        <div id="agentSummary" style="font-size:13px; margin-bottom:10px; color:#f1f5f9;"></div>
+        <div id="traceBox"></div>
+      </div>
+
+      <div class="card">
+        <h2>2. Live ML Evidence &amp; Platform Telemetry</h2>
+        <pre id="rawOutput">Click "Run Agent Workflow" to inspect TF-IDF cosine similarity hits, grounded citations, and SLA assessment.</pre>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function setQuery(q) {
+      document.getElementById('queryInput').value = q;
+    }
+
+    async function loadDashboard() {
+      const [healthRes, metricsRes] = await Promise.all([
+        fetch('/api/health').then(r => r.json()),
+        fetch('/api/metrics').then(r => r.json())
+      ]);
+      document.getElementById('healthBadge').textContent =
+        `${healthRes.status} | ${healthRes.llm_provider} | ${healthRes.indexed_documents} docs`;
+      const wh = metricsRes.warehouse;
+      const pl = metricsRes.platform;
+      document.getElementById('kpiIncidents').textContent = wh.total_incidents;
+      document.getElementById('kpiMttr').textContent = wh.avg_mttr_minutes;
+      document.getElementById('kpiP1').textContent = wh.p1_count;
+      document.getElementById('kpiRuns').textContent = wh.total_agent_runs;
+      document.getElementById('kpiP95').textContent = `${pl.p95_latency_ms} ms`;
+    }
+
+    async function runAgent() {
+      const query = document.getElementById('queryInput').value.trim();
+      if (!query) return;
+      const res = await fetch('/api/agent/run', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ query })
+      });
+      const data = await res.json();
+      document.getElementById('rawOutput').textContent = JSON.stringify({
+        confidence: data.confidence,
+        guardrail_passed: data.guardrail_passed,
+        sla_assessment: data.sla_assessment,
+        retrieved_evidence: data.retrieved_evidence,
+        synthesis: data.synthesis
+      }, null, 2);
+
+      const syn = data.synthesis || {};
+      const actions = (syn.recommended_actions || []).map(a => `<li>${a}</li>`).join('');
+      document.getElementById('agentSummary').innerHTML = `
+        <strong>Severity:</strong> ${syn.estimated_severity || '-'} &bull;
+        <strong>Confidence:</strong> ${data.confidence} &bull;
+        <strong>Latency:</strong> ${data.latency_ms} ms<br/>
+        <p style="margin:6px 0;">${syn.summary || ''}</p>
+        <ul style="margin-left:18px; color:#cbd5e1;">${actions}</ul>
+      `;
+
+      document.getElementById('traceBox').innerHTML = (data.trace || []).map(t => `
+        <div class="step-item">
+          <div class="step-tag">Step ${t.step}: ${t.phase}${t.tool ? ' (' + t.tool + ')' : ''}</div>
+          <div>${t.observation_summary || t.detail || ''}</div>
+        </div>
+      `).join('');
+
+      await loadDashboard();
+    }
+
+    async function ingestSampleRecord() {
+      const idNum = Math.floor(200 + Math.random() * 799);
+      const payload = {
+        records: [{
+          id: `INC-${idNum}`,
+          title: 'Redis cache eviction storm causing elevated API latency',
+          service: 'checkout-api',
+          severity: 'P2',
+          symptoms: 'Cache hit ratio dropped from 94% to 41% under peak read load.',
+          resolution: 'Set allkeys-lru eviction policy, increased Redis memory to 4Gi, and added request coalescing.',
+          mttr_minutes: 19
+        }]
+      };
+      const res = await fetch('/api/etl/ingest', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      document.getElementById('rawOutput').textContent = JSON.stringify(data, null, 2);
+      await loadDashboard();
+    }
+
+    loadDashboard();
+  </script>
+</body>
+</html>

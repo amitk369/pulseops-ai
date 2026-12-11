@@ -1,0 +1,42 @@
+[
+  {
+    "id": "RB-01",
+    "title": "Database Connection Pool Exhaustion Runbook",
+    "service": "checkout-api",
+    "steps": [
+      "Inspect active vs idle DB connections and slow query logs.",
+      "Check missing indexes on high-cardinality filter/join columns.",
+      "Apply short-term connection pool tuning and enable caching for hot reads."
+    ]
+  },
+  {
+    "id": "RB-02",
+    "title": "Streaming Consumer Lag & Backpressure Runbook",
+    "service": "data-pipeline",
+    "steps": [
+      "Compare consumer instance count against topic partition count.",
+      "Verify downstream sink batch size and commit latency.",
+      "Scale consumers up to partition count and monitor lag recovery."
+    ]
+  },
+  {
+    "id": "RB-03",
+    "title": "Agentic Workflow Guardrail & Tool Failure Runbook",
+    "service": "agent-orchestrator",
+    "steps": [
+      "Inspect agent trace logs for repeated tool call validation errors.",
+      "Enforce max iteration cap and schema validation prior to tool dispatch.",
+      "Fall back to deterministic synthesis when external LLM/tool fails."
+    ]
+  },
+  {
+    "id": "RB-04",
+    "title": "Kubernetes Pod OOMKilled & Cloud Autoscaling Runbook",
+    "service": "ml-inference",
+    "steps": [
+      "Confirm exit code 137 via pod events and inspect peak RSS memory.",
+      "Enforce request batch size limits and streaming/chunked processing.",
+      "Tune container memory requests/limits and HorizontalPodAutoscaler thresholds."
+    ]
+  }
+]

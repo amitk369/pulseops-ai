@@ -1,0 +1,17 @@
+services:
+  pulseops-ai:
+    build: .
+    container_name: pulseops-ai
+    ports:
+      - "8080:8080"
+    env_file:
+      - .env
+    environment:
+      - APP_ENV=docker
+      - DB_PATH=/app/storage/pulseops.db
+    volumes:
+      - pulseops_data:/app/storage
+    restart: unless-stopped
+
+volumes:
+  pulseops_data:

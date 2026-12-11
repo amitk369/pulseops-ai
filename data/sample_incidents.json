@@ -1,0 +1,52 @@
+[
+  {
+    "id": "INC-101",
+    "title": "Payment API latency spike during checkout surge",
+    "service": "checkout-api",
+    "severity": "P1",
+    "timestamp": "2026-12-01T10:15:00Z",
+    "symptoms": "p99 latency jumped from 120ms to 4800ms; PostgreSQL connection pool exhausted at 100/100 connections.",
+    "resolution": "Increased HikariCP max pool size, added composite index on orders(user_id, created_at), and enabled Redis read-through cache.",
+    "mttr_minutes": 34
+  },
+  {
+    "id": "INC-102",
+    "title": "Kafka consumer lag on order-events topic",
+    "service": "data-pipeline",
+    "severity": "P2",
+    "timestamp": "2026-12-03T14:40:00Z",
+    "symptoms": "Consumer group lag exceeded 250,000 messages causing delayed warehouse dashboards and stale analytics.",
+    "resolution": "Scaled consumer pods from 2 to 6 to match 6 topic partitions and switched batch commit interval to 5 seconds.",
+    "mttr_minutes": 22
+  },
+  {
+    "id": "INC-103",
+    "title": "OAuth token validation failures after key rotation",
+    "service": "auth-gateway",
+    "severity": "P1",
+    "timestamp": "2026-12-05T08:05:00Z",
+    "symptoms": "401 Unauthorized errors for 35% of enterprise API calls due to stale JWKS public key cache.",
+    "resolution": "Reduced JWKS cache TTL from 24h to 15m and implemented automatic cache refresh on unknown kid header.",
+    "mttr_minutes": 18
+  },
+  {
+    "id": "INC-104",
+    "title": "LLM Agent infinite retry loop on malformed tool JSON",
+    "service": "agent-orchestrator",
+    "severity": "P2",
+    "timestamp": "2026-12-07T16:20:00Z",
+    "symptoms": "Agent worker exhausted token budget retrying a schema-invalid tool call against inventory API.",
+    "resolution": "Added strict JSON schema validation before tool execution, max_steps=5 guardrail, and exponential backoff.",
+    "mttr_minutes": 27
+  },
+  {
+    "id": "INC-105",
+    "title": "Container OOMKilled in Kubernetes ML inference pod",
+    "service": "ml-inference",
+    "severity": "P1",
+    "timestamp": "2026-12-09T11:50:00Z",
+    "symptoms": "Pod restarted repeatedly with exit code 137 when batch embedding endpoint received >500 documents.",
+    "resolution": "Chunked embedding batches to max 64 docs per request, raised memory limit to 2Gi, and added HPA CPU/Memory autoscaling.",
+    "mttr_minutes": 41
+  }
+]
